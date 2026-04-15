@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zodiac • Descubre tu Esencia</title>
+    <!-- Bulma CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@1.0.2/css/bulma.min.css">
+    <!-- Tailwind CSS standalone -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- p5.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=Montserrat:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            /* ==========================================
+               PALETA DE COLORES OSCURA - MODIFICA AQUÍ
+               ========================================== */
+            
+            /* Fondo principal - antes: #faf9f6 (crema) */
+            --cream: #0a0a0f;
+            
+            /* Color de texto principal - antes: #2c2c2c (gris oscuro) */
+            --charcoal: #e8e6e3;
+            
+            /* Dorado/accento - mantener o ajustar */
+            --gold: #d4af37;
+            --gold-light: #f4e4a6;
+            
+            /* Gris suave - antes: #f5f5f0 */
+            --soft-gray: #1a1a24;
+            
+            /* Azul profundo - antes: #1a1a2e */
+            --deep-navy: #050508;
+            
+            /* Nuevos colores para tema oscuro */
+            --card-bg: rgba(20, 20, 28, 0.95);
+            --border-color: rgba(212, 175, 55, 0.2);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Montserrat', sans-serif;
+            /* Cambiar a fondo oscuro */
+            background: radial-gradient(ellipse at bottom, #1a1a2e 0%, #0a0a0f 50%, #000000 100%);
+            background-attachment: fixed;
+            color: var(--charcoal);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+        
+        /* Canvas de p5.js - ajustar opacidad */
+        #p5-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.8; /* Aumentar para que se vea más */
+        }
+        
+        #content-layer {
+            position: relative;
+            z-index: 10;
+        }
+        
+        .font-serif {
+            font-family: 'Cormorant Garamond', serif;
+        }
+        
+        .gold-accent {
+            color: var(--gold);
+        }
+        
+        /* Tarjetas - fondo oscuro */
+        .card-elegant {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            transition: all 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            backdrop-filter: blur(20px);
+        }
+        
+        .card-elegant:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 30px 80px rgba(212, 175, 55, 0.1);
+            border-color: rgba(212, 175, 55, 0.4);
+        }
+        
+        /* Botones - ajustar para fondo oscuro */
+        .btn-elegant {
+            background: transparent;
+            border: 1.5px solid var(--charcoal);
+            color: var(--charcoal);
+            padding: 18px 48px;
+            font-size: 0.75rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            font-weight: 500;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+            border-radius: 4px;
+        }
+        
+        .btn-elegant::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: var(--gold);
+            transition: left 0.5s ease;
+            z-index: -1;
+        }
+        
+        .btn-elegant:hover::before {
+            left: 0;
+        }
+        
+        .btn-elegant:hover {
+            color: #0a0a0f;
+            border-color: var(--gold);
+        }
+        
+        .btn-gold {
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+        
+        .btn-gold::before {
+            background: var(--gold);
+        }
+        
+        .btn-gold:hover {
+            color: #0a0a0f;
+        }
+        
+        /* Input - ajustar para fondo oscuro */
+        .input-elegant {
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid rgba(232, 230, 227, 0.2);
+            padding: 24px 0;
+            font-size: 1.2rem;
+            color: var(--charcoal);
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            transition: all 0.4s ease;
+            width: 100%;
+        }
+        
+        .input-elegant:focus {
+            outline: none;
+            border-bottom-color: var(--gold);
+            border-bottom-width: 3px;
+        }
+        
+        /* Icono del calendario - invertir para fondo oscuro */
+        .input-elegant::-webkit-calendar-picker-indicator {
+            filter: invert(1) brightness(1.2);
+            cursor: pointer;
+            opacity: 0.6;
+            transition: all 0.3s;
+        }
+        
+        .input-elegant::-webkit-calendar-picker-indicator:hover {
+            opacity: 1;
+        }
+        
+        /* Línea decorativa */
+        .decorative-line {
+            width: 80px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+            margin: 40px auto;
+        }
+        
+        /* Header - fondo oscuro translúcido */
+        .header-minimal {
+            background: rgba(10, 10, 15, 0.9);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(212, 175, 55, 0.1);
+        }
+        
+        /* Navegación */
+        .nav-link {
+            position: relative;
+            color: var(--charcoal);
+            text-decoration: none;
+            font-size: 0.75rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            font-weight: 400;
+            padding: 12px 0;
+            transition: all 0.3s;
+            opacity: 0.8;
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 1px;
+            background: var(--gold);
+            transition: all 0.3s ease;
+            transform: translateX(-50%);
+        }
+        
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        
+        .nav-link:hover {
+            color: var(--gold);
+            opacity: 1;
+        }
+        
+        /* Resultado - fondo oscuro */
+        .result-elegant {
+            background: rgba(15, 15, 22, 0.98);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        
+        .result-elegant::before {
+            content: '';
+            position: absolute;
+            top: 30px;
+            left: 30px;
+            right: 30px;
+            bottom: 30px;
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            pointer-events: none;
+            border-radius: 4px;
+        }
+        
+        /* Footer - ajustar */
+        .footer-elegant {
+            background: #050508;
+            color: rgba(232, 230, 227, 0.7);
+            border-top: 1px solid rgba(212, 175, 55, 0.1);
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        /* Animaciones */
+        .fade-in-up {
+            animation: fadeInUp 1s ease-out forwards;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .delay-1 { animation-delay: 0.2s; }
+        .delay-2 { animation-delay: 0.4s; }
+        .delay-3 { animation-delay: 0.6s; }
+        
+        /* Textos en sección de signos */
+        .text-gray-400 { color: rgba(232, 230, 227, 0.6) !important; }
+        .text-gray-500 { color: rgba(232, 230, 227, 0.5) !important; }
+        .text-gray-600 { color: rgba(232, 230, 227, 0.7) !important; }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero-section {
+                min-height: auto;
+                padding: 120px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Canvas container para p5.js -->
+    <div id="p5-canvas"></div>
+    
+    <!-- Contenido principal -->
+    <div id="content-layer">
+        <!-- HEADER -->
+        <nav class="header-minimal fixed w-full top-0 z-50 px-8 py-6">
+            <div class="max-w-7xl mx-auto flex items-center justify-between">
+                <div class="flex items-center gap-4">
+                    <span class="text-3xl gold-accent font-serif italic">✦</span>
+                    <div>
+                        <h1 class="text-xl font-serif tracking-widest" style="font-weight: 400;">ZODIAC</h1>
+                        <p class="text-xs tracking-[0.3em] uppercase text-gray-500">Astrología Contemporánea</p>
+                    </div>
+                </div>
+                
+                <div class="hidden md:flex items-center gap-12">
+                    <a href="#calculator" class="nav-link">Calculadora</a>
+                    <a href="#signs" class="nav-link">Signos</a>
+                    <a href="#about" class="nav-link">Nosotros</a>
+                </div>
+                
+                <button class="btn-elegant text-xs py-3 px-8">Contacto</button>
+            </div>
+        </nav>
+
+        <!-- HERO -->
+        <section class="min-h-screen flex items-center justify-center pt-32 pb-20 px-8">
+            <div class="max-w-5xl mx-auto text-center">
+                <p class="text-xs tracking-[0.5em] uppercase text-gray-400 mb-8 fade-in-up">Bienvenido al cosmos</p>
+                
+                <h2 class="font-serif text-6xl md:text-8xl lg:text-9xl leading-[0.9] mb-10 fade-in-up delay-1" style="font-weight: 300;">
+                    Descubre tu <br>
+                    <span class="italic gold-accent">esencia zodiacal</span>
+                </h2>
+                
+                <div class="decorative-line fade-in-up delay-2"></div>
+                
+                <p class="text-lg md:text-xl text-gray-500 max-w-2xl mx-auto mb-20 leading-relaxed fade-in-up delay-2 font-light">
+                    La astrología es un lenguaje ancestral que nos conecta con el universo. 
+                    Ingresa tu fecha de nacimiento y descubre qué constelación guía tu destino.
+                </p>
+                
+                <!-- Calculadora -->
+                <div id="calculator" class="card-elegant p-12 md:p-16 max-w-2xl mx-auto fade-in-up delay-3">
+                    <p class="text-xs tracking-[0.4em] uppercase text-gray-400 mb-10">Fecha de Nacimiento</p>
+                    
+                    <div class="flex flex-col md:flex-row gap-10 items-end">
+                        <div class="flex-1 w-full text-left">
+                            <label class="block text-xs tracking-[0.3em] uppercase text-gray-400 mb-6">Selecciona tu fecha</label>
+                            <input 
+                                type="date" 
+                                id="birth-date"
+                                class="input-elegant">
+                        </div>
+                        
+                        <button onclick="calcularSigno()" 
+                                class="btn-elegant btn-gold whitespace-nowrap">
+                            Revelar
+                        </button>
+                    </div>
+                    
+                    <p id="error-msg" class="text-red-400 text-sm mt-8 hidden flex items-center justify-center gap-2">
+                        <span>•</span> Por favor ingresa una fecha válida
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- RESULTADO -->
+        <section id="result-section" class="hidden py-32 px-8">
+            <div class="max-w-4xl mx-auto">
+                <div class="result-elegant p-16 md:p-24 text-center">
+                    <p class="text-xs tracking-[0.4em] uppercase text-gray-400 mb-10">Tu Signo Zodiacal</p>
+                    
+                    <div id="sign-emoji" class="text-8xl mb-8 font-serif animate-pulse"></div>
+                    
+                    <h2 id="sign-name" class="font-serif text-6xl md:text-7xl mb-6" style="font-weight: 300;"></h2>
+                    <p id="sign-dates" class="gold-accent text-sm tracking-[0.4em] uppercase mb-16"></p>
+                    
+                    <div class="decorative-line"></div>
+                    
+                    <p id="sign-desc" class="text-xl text-gray-600 leading-relaxed max-w-2xl mx-auto mb-16 font-light"></p>
+                    
+                    <div class="flex justify-center gap-8 flex-wrap">
+                        <button onclick="resetCalculator()" 
+                                class="btn-elegant text-xs">
+                            Nueva Consulta
+                        </button>
+                        
+                        <button onclick="compartirSigno()" 
+                                class="btn-elegant btn-gold text-xs">
+                            Compartir
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SIGNOS -->
+        <section id="signs" class="py-32 px-8 bg-black/20">
+            <div class="max-w-7xl mx-auto">
+                <div class="text-center mb-24">
+                    <p class="text-xs tracking-[0.5em] uppercase text-gray-400 mb-8">El Zodíaco</p>
+                    <h2 class="font-serif text-5xl md:text-7xl mb-8" style="font-weight: 300;">
+                        Las Doce <span class="italic gold-accent">Constelaciones</span>
+                    </h2>
+                    <div class="decorative-line"></div>
+                    <p class="text-gray-500 max-w-2xl mx-auto text-lg font-light">
+                        Cada signo posee características únicas que reflejan la energía cósmica 
+                        del momento de tu nacimiento.
+                    </p>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-10" id="signs-grid">
+                    <!-- Se genera con JavaScript -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ABOUT -->
+        <section id="about" class="py-32 px-8">
+            <div class="max-w-4xl mx-auto text-center">
+                <p class="text-xs tracking-[0.5em] uppercase text-gray-400 mb-8">Filosofía</p>
+                <h2 class="font-serif text-4xl md:text-6xl mb-12" style="font-weight: 300;">
+                    La armonía entre <br>
+                    <span class="italic gold-accent">el cielo y la tierra</span>
+                </h2>
+                <div class="decorative-line"></div>
+                <p class="text-gray-500 leading-relaxed text-xl font-light max-w-3xl mx-auto">
+                    Desde tiempos ancestrales, el ser humano ha mirado al cielo en busca de respuestas. 
+                    La astrología no predice el futuro, sino que nos ofrece un mapa de nuestras 
+                    tendencias naturales, fortalezas y áreas de crecimiento.
+                </p>
+            </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="footer-elegant py-20 px-8">
+            <div class="max-w-7xl mx-auto">
+                <div class="flex flex-col md:flex-row justify-between items-center gap-10 mb-16">
+                    <div class="text-center md:text-left">
+                        <h3 class="font-serif text-3xl mb-3 text-white">ZODIAC</h3>
+                        <p class="text-sm tracking-[0.3em] uppercase text-gray-500">Astrología Contemporánea</p>
+                    </div>
+                    
+                    <div class="flex gap-12">
+                        <a href="#" class="text-sm hover:text-white transition-colors tracking-wider">Instagram</a>
+                        <a href="#" class="text-sm hover:text-white transition-colors tracking-wider">Twitter</a>
+                        <a href="#" class="text-sm hover:text-white transition-colors tracking-wider">Newsletter</a>
+                    </div>
+                </div>
+                
+                <div class="border-t border-white/10 pt-10 text-center">
+                    <p class="text-xs tracking-[0.3em] uppercase text-gray-500">
+                        © 2024 Zodiac • Diseñado con elegancia atemporal
+                    </p>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // ==========================================
+        // P5.JS SKETCH - AJUSTADO PARA TEMA OSCURO
+        // ==========================================
+        
+        let stars = [];
+        let constellations = [];
+        let flowingLines = [];
+        let goldenParticles = [];
+        let animationState = 'idle';
+        let canvas;
+        
+        function setup() {
+            canvas = createCanvas(windowWidth, windowHeight);
+            canvas.parent('p5-canvas');
+            initSketch();
+        }
+        
+        function initSketch() {
+            stars = [];
+            for (let i = 0; i < 120; i++) {
+                stars.push(new ElegantStar());
+            }
+            
+            constellations = [];
+            for (let i = 0; i < 8; i++) {
+                constellations.push(new ArtisticConstellation());
+            }
+            
+            flowingLines = [];
+            for (let i = 0; i < 10; i++) {
+                flowingLines.push(new FlowingLine());
+            }
+            
+            goldenParticles = [];
+            for (let i = 0; i < 50; i++) {
+                goldenParticles.push(new GoldenParticle());
+            }
+        }
+        
+        function draw() {
+            // Fondo oscuro con transparencia
+            background(10, 10, 15, 25);
+            
+            if (animationState === 'calculating') {
+                drawCalculatingSketch();
+            } else if (animationState === 'result') {
+                drawResultSketch();
+            } else {
+                drawIdleSketch();
+            }
+        }
+        
+        function drawIdleSketch() {
+            flowingLines.forEach(line => {
+                line.update();
+                line.display();
+            });
+            
+            constellations.forEach(constellation => {
+                constellation.display();
+                constellation.pulse();
+            });
+            
+            stars.forEach(star => {
+                star.update();
+                star.display();
+            });
+            
+            goldenParticles.forEach(p => {
+                p.float();
+                p.display();
+            });
+        }
+        
+        function drawCalculatingSketch() {
+            push();
+            translate(width/2, height/2);
+            
+            noFill();
+            for (let i = 0; i < 5; i++) {
+                let r = 60 + i * 50 + sin(frameCount * 0.08 + i * 0.5) * 15;
+                let alpha = 180 - i * 30;
+                stroke(212, 175, 55, alpha);
+                strokeWeight(1.5);
+                ellipse(0, 0, r * 2, r * 2);
+            }
+            
+            rotate(frameCount * 0.02);
+            for (let i = 0; i < 12; i++) {
+                let angle = (TWO_PI / 12) * i;
+                let x1 = cos(angle) * 80;
+                let y1 = sin(angle) * 80;
+                let x2 = cos(angle) * 200;
+                let y2 = sin(angle) * 200;
+                
+                stroke(212, 175, 55, 100);
+                strokeWeight(1);
+                line(x1, y1, x2, y2);
+            }
+            
+            fill(212, 175, 55, 220 + sin(frameCount * 0.1) * 35);
+            noStroke();
+            ellipse(0, 0, 12, 12);
+            
+            pop();
+            
+            goldenParticles.forEach((p, i) => {
+                let angle = frameCount * 0.02 + (TWO_PI / goldenParticles.length) * i;
+                let radius = 250 + sin(frameCount * 0.05 + i) * 50;
+                p.x = width/2 + cos(angle) * radius;
+                p.y = height/2 + sin(angle) * radius;
+                p.display();
+            });
+        }
+        
+        function drawResultSketch() {
+            push();
+            translate(width/2, height/2);
+            
+            for (let i = 0; i < 16; i++) {
+                let angle = (TWO_PI / 16) * i + frameCount * 0.01;
+                let length = 300 + sin(frameCount * 0.05 + i) * 50;
+                let x = cos(angle) * length;
+                let y = sin(angle) * length;
+                
+                stroke(212, 175, 55, 50 + sin(frameCount * 0.1 + i) * 25);
+                strokeWeight(2);
+                line(0, 0, x, y);
+                
+                fill(212, 175, 55, 180);
+                noStroke();
+                ellipse(x, y, 6, 6);
+            }
+            
+            noFill();
+            for (let i = 0; i < 4; i++) {
+                let r = 100 + i * 80 + sin(frameCount * 0.08) * 30;
+                stroke(212, 175, 55, 120 - i * 20);
+                strokeWeight(2);
+                ellipse(0, 0, r * 2, r * 2);
+            }
+            
+            fill(212, 175, 55, 220);
+            noStroke();
+            for (let i = 0; i < 8; i++) {
+                let angle = (TWO_PI / 8) * i;
+                let x = cos(angle) * 20;
+                let y = sin(angle) * 20;
+                ellipse(x, y, 8, 8);
+            }
+            
+            pop();
+            
+            goldenParticles.forEach(p => {
+                p.explode();
+                p.display();
+                if (p.life <= 0) p.reset();
+            });
+            
+            constellations.forEach(c => {
+                c.brightness = 255;
+                c.display();
+            });
+        }
+        
+        function windowResized() {
+            resizeCanvas(windowWidth, windowHeight);
+            initSketch();
+        }
+        
+        // ==========================================
+        // CLASES DEL SKETCH
+        // ==========================================
+        
+        class ElegantStar {
+            constructor() {
+                this.x = random(width);
+                this.y = random(height);
+                this.size = random(1, 3.5);
+                this.baseAlpha = random(60, 180);
+                this.alpha = this.baseAlpha;
+                this.twinkleSpeed = random(0.015, 0.04);
+                this.phase = random(TWO_PI);
+            }
+            
+            update() {
+                this.alpha = this.baseAlpha + sin(frameCount * this.twinkleSpeed + this.phase) * 40;
+            }
+            
+            display() {
+                noStroke();
+                fill(212, 175, 55, this.alpha);
+                ellipse(this.x, this.y, this.size);
+                
+                if (this.size > 2) {
+                    fill(212, 175, 55, this.alpha * 0.3);
+                    ellipse(this.x, this.y, this.size * 3);
+                }
+            }
+        }
+        
+        class ArtisticConstellation {
+            constructor() {
+                this.x = random(width * 0.15, width * 0.85);
+                this.y = random(height * 0.15, height * 0.85);
+                this.points = [];
+                this.connections = [];
+                this.brightness = random(100, 180);
+                this.pulseSpeed = random(0.02, 0.05);
+                
+                let numPoints = floor(random(4, 7));
+                for (let i = 0; i < numPoints; i++) {
+                    this.points.push({
+                        x: random(-100, 100),
+                        y: random(-100, 100),
+                        size: random(3, 6)
+                    });
+                }
+                
+                for (let i = 0; i < this.points.length; i++) {
+                    for (let j = i + 1; j < this.points.length; j++) {
+                        if (random(1) > 0.5) {
+                            this.connections.push([i, j]);
+                        }
+                    }
+                }
+            }
+            
+            display() {
+                push();
+                translate(this.x, this.y);
+                
+                stroke(212, 175, 55, this.brightness * 0.5);
+                strokeWeight(1);
+                this.connections.forEach(conn => {
+                    let p1 = this.points[conn[0]];
+                    let p2 = this.points[conn[1]];
+                    line(p1.x, p1.y, p2.x, p2.y);
+                });
+                
+                noStroke();
+                this.points.forEach(p => {
+                    fill(212, 175, 55, this.brightness);
+                    ellipse(p.x, p.y, p.size);
+                    
+                    fill(212, 175, 55, this.brightness * 0.3);
+                    ellipse(p.x, p.y, p.size * 2.5);
+                });
+                
+                pop();
+            }
+            
+            pulse() {
+                this.brightness = 120 + sin(frameCount * this.pulseSpeed) * 50;
+            }
+        }
+        
+        class FlowingLine {
+            constructor() {
+                this.points = [];
+                this.numPoints = floor(random(5, 10));
+                this.xOffset = random(1000);
+                this.yOffset = random(1000);
+                this.speed = random(0.002, 0.005);
+                
+                for (let i = 0; i < this.numPoints; i++) {
+                    this.points.push({
+                        x: random(width),
+                        y: random(height),
+                        baseX: random(width),
+                        baseY: random(height)
+                    });
+                }
+            }
+            
+            update() {
+                this.points.forEach((p, i) => {
+                    let n = noise(frameCount * this.speed + i + this.xOffset);
+                    p.x = p.baseX + map(n, 0, 1, -100, 100);
+                    p.y = p.baseY + map(noise(frameCount * this.speed + i + this.yOffset), 0, 1, -50, 50);
+                });
+            }
+            
+            display() {
+                noFill();
+                stroke(212, 175, 55, 30);
+                strokeWeight(1);
+                
+                beginShape();
+                curveVertex(this.points[0].x, this.points[0].y);
+                this.points.forEach(p => {
+                    curveVertex(p.x, p.y);
+                });
+                curveVertex(this.points[this.points.length - 1].x, this.points[this.points.length - 1].y);
+                endShape();
+            }
+        }
+        
+        class GoldenParticle {
+            constructor() {
+                this.reset();
+            }
+            
+            reset() {
+                this.x = random(width);
+                this.y = random(height);
+                this.vx = random(-0.5, 0.5);
+                this.vy = random(-0.5, 0.5);
+                this.size = random(2, 5);
+                this.life = 255;
+                this.maxLife = 255;
+            }
+            
+            float() {
+                this.x += this.vx;
+                this.y += this.vy;
+                
+                if (this.x < 0 || this.x > width) this.vx *= -1;
+                if (this.y < 0 || this.y > height) this.vy *= -1;
+            }
+            
+            explode() {
+                this.x += this.vx * 8;
+                this.y += this.vy * 8;
+                this.life -= 3;
+            }
+            
+            display() {
+                noStroke();
+                let alpha = map(this.life, 0, this.maxLife, 0, 220);
+                fill(212, 175, 55, alpha);
+                ellipse(this.x, this.y, this.size);
+                
+                fill(212, 175, 55, alpha * 0.4);
+                ellipse(this.x, this.y, this.size * 2);
+            }
+        }
+        
+        // ==========================================
+        // LÓGICA DEL ZODIACO
+        // ==========================================
+        
+        const zodiacData = [
+            {
+                name: "Aries",
+                emoji: "♈",
+                dates: "21 MAR - 19 ABR",
+                desc: "Pionero intrépido y lleno de energía. Los Aries lideran con pasión y determinación inquebrantable.",
+                element: "Fuego",
+                quality: "Cardinal"
+            },
+            {
+                name: "Tauro",
+                emoji: "♉",
+                dates: "20 ABR - 20 MAY",
+                desc: "Guardián de la estabilidad y los placeres terrenales. Paciente, leal y con un gusto exquisito por la belleza.",
+                element: "Tierra",
+                quality: "Fijo"
+            },
+            {
+                name: "Géminis",
+                emoji: "♊",
+                dates: "21 MAY - 20 JUN",
+                desc: "Mente curiosa y versátil. Los Géminis navegan entre ideas con la agilidad de un mensajero celestial.",
+                element: "Aire",
+                quality: "Mutable"
+            },
+            {
+                name: "Cáncer",
+                emoji: "♋",
+                dates: "21 JUN - 22 JUL",
+                desc: "Protector intuitivo y profundamente emocional. Crea hogares dondequiera que vaya.",
+                element: "Agua",
+                quality: "Cardinal"
+            },
+            {
+                name: "Leo",
+                emoji: "♌",
+                dates: "23 JUL - 22 AGO",
+                desc: "Alma creativa y magnética. Nacido para brillar, el Leo ilumina a todos los que lo rodean.",
+                element: "Fuego",
+                quality: "Fijo"
+            },
+            {
+                name: "Virgo",
+                emoji: "♍",
+                dates: "23 AGO - 22 SEP",
+                desc: "Perfeccionista analítico con un don para los detalles. La precisión es su forma de arte.",
+                element: "Tierra",
+                quality: "Mutable"
+            },
+            {
+                name: "Libra",
+                emoji: "♎",
+                dates: "23 SEP - 22 OCT",
+                desc: "Buscador de armonía y belleza. Diplomático por naturaleza, encuentra el equilibrio en todo.",
+                element: "Aire",
+                quality: "Cardinal"
+            },
+            {
+                name: "Escorpio",
+                emoji: "♏",
+                dates: "23 OCT - 21 NOV",
+                desc: "Intenso y transformador. Posee una profundidad emocional que revela verdades ocultas.",
+                element: "Agua",
+                quality: "Fijo"
+            },
+            {
+                name: "Sagitario",
+                emoji: "♐",
+                dates: "22 NOV - 21 DIC",
+                desc: "Filósofo aventurero y eterno optimista. Busca la verdad más allá de los horizontes conocidos.",
+                element: "Fuego",
+                quality: "Mutable"
+            },
+            {
+                name: "Capricornio",
+                emoji: "♑",
+                dates: "22 DIC - 19 ENE",
+                desc: "Arquitecto de grandes legados. Ambicioso, disciplinado y con una visión a largo plazo.",
+                element: "Tierra",
+                quality: "Cardinal"
+            },
+            {
+                name: "Acuario",
+                emoji: "♒",
+                dates: "20 ENE - 18 FEB",
+                desc: "Visionario innovador y humanitario. Rompe barreras para construir un futuro mejor.",
+                element: "Aire",
+                quality: "Fijo"
+            },
+            {
+                name: "Piscis",
+                emoji: "♓",
+                dates: "19 FEB - 20 MAR",
+                desc: "Soñador empático y creativo. Navega entre la realidad y la imaginación con gracia fluida.",
+                element: "Agua",
+                quality: "Mutable"
+            }
+        ];
+        
+        function getZodiacSign(day, month) {
+            if ((month === 3 && day >= 21) || (month === 4 && day <= 19)) return zodiacData[0];
+            if ((month === 4 && day >= 20) || (month === 5 && day <= 20)) return zodiacData[1];
+            if ((month === 5 && day >= 21) || (month === 6 && day <= 20)) return zodiacData[2];
+            if ((month === 6 && day >= 21) || (month === 7 && day <= 22)) return zodiacData[3];
+            if ((month === 7 && day >= 23) || (month === 8 && day <= 22)) return zodiacData[4];
+            if ((month === 8 && day >= 23) || (month === 9 && day <= 22)) return zodiacData[5];
+            if ((month === 9 && day >= 23) || (month === 10 && day <= 22)) return zodiacData[6];
+            if ((month === 10 && day >= 23) || (month === 11 && day <= 21)) return zodiacData[7];
+            if ((month === 11 && day >= 22) || (month === 12 && day <= 21)) return zodiacData[8];
+            if ((month === 12 && day >= 22) || (month === 1 && day <= 19)) return zodiacData[9];
+            if ((month === 1 && day >= 20) || (month === 2 && day <= 18)) return zodiacData[10];
+            if ((month === 2 && day >= 19) || (month === 3 && day <= 20)) return zodiacData[11];
+            return null;
+        }
+        
+        function calcularSigno() {
+            const input = document.getElementById('birth-date');
+            const errorMsg = document.getElementById('error-msg');
+            
+            if (!input.value) {
+                errorMsg.classList.remove('hidden');
+                setTimeout(() => errorMsg.classList.add('hidden'), 3000);
+                return;
+            }
+            
+            const date = new Date(input.value);
+            const day = date.getDate();
+            const month = date.getMonth() + 1;
+            
+            const signo = getZodiacSign(day, month);
+            
+            if (!signo) {
+                errorMsg.textContent = "Por favor ingresa una fecha válida";
+                errorMsg.classList.remove('hidden');
+                return;
+            }
+            
+            animationState = 'calculating';
+            
+            setTimeout(() => {
+                mostrarResultado(signo);
+            }, 2500);
+        }
+        
+        function mostrarResultado(signo) {
+            document.getElementById('sign-emoji').textContent = signo.emoji;
+            document.getElementById('sign-name').textContent = signo.name;
+            document.getElementById('sign-dates').textContent = signo.dates + " • " + signo.element + " • " + signo.quality;
+            document.getElementById('sign-desc').textContent = signo.desc;
+            
+            const resultSection = document.getElementById('result-section');
+            resultSection.classList.remove('hidden');
+            resultSection.scrollIntoView({ behavior: 'smooth' });
+            
+            animationState = 'result';
+        }
+        
+        function resetCalculator() {
+            document.getElementById('birth-date').value = '';
+            document.getElementById('result-section').classList.add('hidden');
+            animationState = 'idle';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
+        function compartirSigno() {
+            const name = document.getElementById('sign-name').textContent;
+            alert(`Descubrí que soy ${name}. ¡Descubre tu signo en Zodiac!`);
+        }
+        
+        function renderAllSigns() {
+            const grid = document.getElementById('signs-grid');
+            grid.innerHTML = '';
+            
+            zodiacData.forEach((signo, index) => {
+                const cardHTML = `
+                <div onclick="verSigno('${signo.name}')" 
+                     class="card-elegant p-10 text-center cursor-pointer group"
+                     style="animation-delay: ${index * 0.05}s">
+                    <div class="text-6xl mb-6 font-serif transition-all duration-700 group-hover:scale-110 group-hover:rotate-12">${signo.emoji}</div>
+                    <h4 class="font-serif text-2xl mb-3" style="font-weight: 400;">${signo.name}</h4>
+                    <p class="text-xs tracking-[0.2em] uppercase text-gray-400 mb-6">${signo.dates}</p>
+                    <div class="flex justify-center gap-3 mb-6">
+                        <span class="text-xs px-4 py-2 bg-white/5 text-gray-300 rounded-full border border-gold/20">${signo.element}</span>
+                        <span class="text-xs px-4 py-2 bg-white/5 text-gray-300 rounded-full border border-gold/20">${signo.quality}</span>
+                    </div>
+                    <p class="text-sm text-gray-400 leading-relaxed line-clamp-3 font-light">${signo.desc}</p>
+                </div>`;
+                grid.innerHTML += cardHTML;
+            });
+        }
+        
+        function verSigno(nombre) {
+            const signo = zodiacData.find(s => s.name === nombre);
+            if (!signo) return;
+            
+            animationState = 'calculating';
+            
+            setTimeout(() => {
+                mostrarResultado(signo);
+            }, 1500);
+        }
+        
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+        
+        window.onload = function() {
+            renderAllSigns();
+            
+            const inputDate = document.getElementById('birth-date');
+            inputDate.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') calcularSigno();
+            });
+            
+            console.log('%c✦ ZODIAC • Tema Oscuro Activado', 'color:#d4af37; font-family:Cormorant Garamond; font-size:16px;');
+        };
+    </script>
+</body>
+</html>
